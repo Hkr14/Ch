@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GALGO DASHBOARD</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#050508;
+  --panel:#0a0a14;
+  --cyan:#00d4ff;
+  --border:rgba(0,212,255,0.15);
+  --text:#c8d4e8;
+  --muted:#4a5578;
+}
+
+body{
+  display:flex;
+  height:100vh;
+  background:var(--bg);
+  font-family:'Rajdhani';
+  color:var(--text);
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:260px;
+  background:#070710;
+  border-right:1px solid var(--border);
+  transition:.3s;
+  overflow:hidden;
+}
+
+.sidebar.collapsed{width:70px;}
+
+/* LOGO */
+.logo{
+  font-family:'Orbitron';
+  text-align:center;
+  padding:20px;
+  color:var(--cyan);
+}
+
+.logo-mini{display:none;font-size:22px;}
+
+.sidebar.collapsed .logo-full{display:none;}
+.sidebar.collapsed .logo-mini{display:block;}
+
+/* MENU */
+.menu{list-style:none;}
+
+.menu li{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 20px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.menu li i{
+  width:18px;
+  color:var(--cyan);
+}
+
+.menu li:hover{
+  background:rgba(0,212,255,0.08);
+}
+
+.menu li.active{
+  background:rgba(0,212,255,0.12);
+  border-left:2px solid var(--cyan);
+}
+
+/* SUBMENU */
+.submenu{display:none;width:100%;}
+
+.submenu li{
+  padding:8px 20px 8px 45px;
+  font-size:13px;
+  color:var(--muted);
+}
+
+.submenu li:hover{color:var(--cyan);}
+
+.menu li.active .submenu{display:block;}
+
+.sidebar.collapsed span{display:none;}
+.sidebar.collapsed .submenu{display:none!important;}
+
+/* MAIN */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+
+/* TOPBAR */
+.topbar{
+  height:60px;
+  background:#070710;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 20px;
+}
+
+.toggle-btn{
+  cursor:pointer;
+  color:var(--cyan);
+  font-size:20px;
+}
+
+.user{
+  font-family:'Share Tech Mono';
+}
+
+/* CONTENT */
+.content{
+  padding:20px;
+  overflow:auto;
+}
+
+/* CARDS */
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:20px;
+  transition:.2s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 0 15px var(--cyan);
+}
+
+.card h3{color:var(--cyan);}
+.card p{
+  font-size:22px;
+  margin-top:10px;
+  font-family:'Share Tech Mono';
+}
+
+/* TABLE */
+.table-box{
+  margin-top:20px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:15px;
+}
+
+.table-box h3{
+  font-family:'Orbitron';
+  margin-bottom:10px;
+  color:var(--cyan);
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid var(--border);
+  font-family:'Share Tech Mono';
+  font-size:13px;
+}
+
+tr:hover{
+  background:rgba(0,212,255,0.05);
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🔐 PROTECCIÓN -->
+<script>
+if(localStorage.getItem("login") !== "true"){
+  window.location = "index.html";
+}
+</script>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+
+  <div class="logo">
+    <span class="logo-full">GALGO CENTER</span>
+    <span class="logo-mini">G</span>
+  </div>
+
+  <ul class="menu">
+
+    <li>
+      <i data-lucide="user"></i>
+      <span>Perfil</span>
+    </li>
+
+    <li onclick="toggleSub(this)">
+      <i data-lucide="wrench"></i>
+      <span>Tools</span>
+      <ul class="submenu">
+        <li>Generador</li>
+        <li>Extractor</li>
+      </ul>
+    </li>
+
+    <li class="active">
+      <i data-lucide="activity"></i>
+      <span>Lives</span>
+    </li>
+
+    <li onclick="toggleSub(this)">
+      <i data-lucide="check-circle"></i>
+      <span>Checkers</span>
+      <ul class="submenu">
+        <li>Checker 1</li>
+        <li>Mass Checker</li>
+      </ul>
+    </li>
+
+    <li>
+      <i data-lucide="shopping-cart"></i>
+      <span>Marketplace</span>
+    </li>
+
+    <li onclick="toggleSub(this)">
+      <i data-lucide="settings"></i>
+      <span>Configuraciones</span>
+      <ul class="submenu">
+        <li>Perfil</li>
+        <li>Seguridad</li>
+      </ul>
+    </li>
+
+    <li onclick="logout()">
+      <i data-lucide="log-out"></i>
+      <span>Cerrar sesión</span>
+    </li>
+
+  </ul>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="topbar">
+    <div class="toggle-btn" onclick="toggleMenu()">☰</div>
+    <div class="user" id="user"></div>
+  </div>
+
+  <!-- CONTENT LIVES -->
+  <div class="content">
+
+    <div class="cards">
+      <div class="card">
+        <h3>Lives Totales</h3>
+        <p id="liveCount">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Activas</h3>
+        <p id="liveActive">0</p>
+      </div>
+
+      <div class="card">
+        <h3>Fallidas</h3>
+        <p id="liveDead">0</p>
+      </div>
+    </div>
+
+    <div class="table-box">
+      <h3>Live Feed</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Estado</th>
+            <th>Tiempo</th>
+          </tr>
+        </thead>
+        <tbody id="liveTable"></tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ICONOS -->
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<script>
+lucide.createIcons();
+
+/* MENU */
+function toggleMenu(){
+  document.getElementById("sidebar").classList.toggle("collapsed");
+}
+
+function toggleSub(el){
+  document.querySelectorAll(".menu li").forEach(i=>{
+    if(i !== el) i.classList.remove("active");
+  });
+  el.classList.toggle("active");
+}
+
+/* LOGOUT */
+function logout(){
+  localStorage.clear();
+  window.location = "index.html";
+}
+
+/* USUARIO */
+document.getElementById("user").innerText = localStorage.getItem("user");
+
+/* ===== LIVES SYSTEM ===== */
+let lives = [];
+
+function generarLive(){
+  let estados = ["ACTIVA", "DEAD", "CHECKING"];
+  let estado = estados[Math.floor(Math.random()*estados.length)];
+
+  let nuevo = {
+    user: "user" + Math.floor(Math.random()*1000),
+    estado: estado,
+    tiempo: new Date().toLocaleTimeString()
+  };
+
+  lives.unshift(nuevo);
+
+  if(lives.length > 20) lives.pop();
+
+  renderLives();
+}
+
+function renderLives(){
+  let tabla = document.getElementById("liveTable");
+  tabla.innerHTML = "";
+
+  let activas = 0;
+  let dead = 0;
+
+  lives.forEach(l=>{
+    if(l.estado === "ACTIVA") activas++;
+    if(l.estado === "DEAD") dead++;
+
+    tabla.innerHTML += `
+      <tr>
+        <td>${l.user}</td>
+        <td style="color:${l.estado === "ACTIVA" ? "#00ff99" : l.estado === "DEAD" ? "#ff4d4d" : "#00d4ff"}">
+          ${l.estado}
+        </td>
+        <td>${l.tiempo}</td>
+      </tr>
+    `;
+  });
+
+  document.getElementById("liveCount").innerText = lives.length;
+  document.getElementById("liveActive").innerText = activas;
+  document.getElementById("liveDead").innerText = dead;
+}
+
+/* LOOP REALTIME */
+setInterval(generarLive, 2000);
+</script>
+
+</body>
+</html>

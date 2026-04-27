@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GALGO ACCESS</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/particles.js/2.0.0/particles.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#050508;
+  --panel:rgba(10,10,20,0.92);
+  --cyan:#00d4ff;
+  --cyan2:#00fff7;
+  --border:rgba(0,210,255,0.2);
+  --muted:#4a5578;
+}
+
+body{
+  background:var(--bg);
+  font-family:'Rajdhani';
+  color:#fff;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+}
+
+.container{
+  position:relative;
+  z-index:2;
+  width:100%;
+  max-width:400px;
+  padding:20px;
+}
+
+#particles-js{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size:40px 40px;
+}
+
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.15) 2px,
+    rgba(0,0,0,0.15) 4px
+  );
+  pointer-events:none;
+}
+
+.login-box{
+  width:100%;
+  background:var(--panel);
+  border:1px solid var(--border);
+  padding:30px;
+  backdrop-filter:blur(8px);
+  position:relative;
+}
+
+.login-box::before,
+.login-box::after{
+  content:'';
+  position:absolute;
+  width:12px;height:12px;
+  border:2px solid var(--cyan);
+}
+.login-box::before{top:-1px;left:-1px;border-right:none;border-bottom:none;}
+.login-box::after{bottom:-1px;right:-1px;border-left:none;border-top:none;}
+
+.title{
+  text-align:center;
+  font-family:'Orbitron';
+  font-size:26px;
+  color:var(--cyan);
+  letter-spacing:4px;
+  margin-bottom:5px;
+  text-shadow:0 0 15px var(--cyan);
+}
+
+.subtitle{
+  text-align:center;
+  font-family:'Share Tech Mono';
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:25px;
+}
+
+.input-group{position:relative;}
+
+input{
+  width:100%;
+  padding:12px;
+  margin-bottom:15px;
+  background:rgba(0,0,0,0.6);
+  border:1px solid var(--border);
+  color:var(--cyan2);
+  font-family:'Share Tech Mono';
+  outline:none;
+}
+
+input:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 10px rgba(0,212,255,0.3);
+}
+
+.show-pass{
+  position:absolute;
+  right:10px;
+  top:12px;
+  font-size:11px;
+  cursor:pointer;
+  color:var(--muted);
+}
+.show-pass:hover{color:var(--cyan);}
+
+button{
+  width:100%;
+  padding:12px;
+  border:1px solid var(--cyan);
+  background:transparent;
+  color:var(--cyan);
+  font-family:'Orbitron';
+  letter-spacing:2px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+button:hover{
+  background:var(--cyan);
+  color:black;
+  box-shadow:0 0 15px var(--cyan);
+}
+
+.toggle{
+  text-align:center;
+  font-size:12px;
+  margin-top:10px;
+  color:var(--cyan);
+  cursor:pointer;
+}
+
+.msg{
+  text-align:center;
+  margin-top:10px;
+  font-size:12px;
+  color:var(--cyan2);
+}
+
+.terminal{
+  margin-top:15px;
+  font-family:'Share Tech Mono';
+  font-size:11px;
+  color:var(--cyan);
+  text-align:center;
+  opacity:.8;
+}
+
+.cursor{animation:blink 1s infinite;}
+@keyframes blink{50%{opacity:0}}
+
+@media(max-width:480px){
+  .login-box{padding:22px;}
+  .title{font-size:22px;}
+}
+</style>
+</head>
+
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container">
+  <div class="login-box">
+    
+    <div class="title">GALGO CENTER</div>
+    <div class="subtitle">SYSTEM ACCESS</div>
+
+    <div class="input-group">
+      <input type="text" id="user" placeholder="USUARIO">
+    </div>
+
+    <div class="input-group" id="telegramGroup" style="display:none;">
+      <input type="text" id="telegram" placeholder="ID TELEGRAM">
+    </div>
+
+    <div class="input-group">
+      <input type="password" id="pass" placeholder="PASSWORD">
+      <span class="show-pass" onclick="togglePass()">VER</span>
+    </div>
+
+    <button id="actionBtn">INGRESAR</button>
+
+    <div class="toggle" id="toggleMode">Crear cuenta</div>
+    <div class="msg" id="msg"></div>
+
+    <div class="terminal">
+      CREATE BY CESAR-DEV 2026<span class="cursor">_</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+let mode = "login";
+
+$("#toggleMode").click(function(){
+  if(mode === "login"){
+    mode = "register";
+    $("#actionBtn").text("REGISTRAR");
+    $("#toggleMode").text("Ya tengo cuenta");
+    $("#telegramGroup").fadeIn(200);
+  } else {
+    mode = "login";
+    $("#actionBtn").text("INGRESAR");
+    $("#toggleMode").text("Crear cuenta");
+    $("#telegramGroup").fadeOut(200);
+  }
+  $("#msg").text("");
+});
+
+function togglePass(){
+  let input = document.getElementById("pass");
+  input.type = input.type === "password" ? "text" : "password";
+}
+
+$("#actionBtn").click(function(){
+  let user = $("#user").val().trim();
+  let pass = $("#pass").val().trim();
+  let telegram = $("#telegram").val().trim();
+
+  if(user === "" || pass === ""){
+    $("#msg").text("Completa los campos");
+    return;
+  }
+
+  if(mode === "register" && telegram === ""){
+    $("#msg").text("Falta ID de Telegram");
+    return;
+  }
+
+  let url = mode === "login" ? "login.php" : "register.php";
+
+  $("#msg").text("Procesando...");
+
+  $.post(url, {user, pass, telegram}, function(res){
+    if(res === "OK"){
+      if(mode === "login"){
+        $("#msg").text("Acceso concedido...");
+        setTimeout(()=>{ window.location = "panel.php"; }, 800);
+      } else {
+        $("#msg").text("Cuenta creada ✔");
+      }
+    } else if(res === "PASS_ERROR"){
+      $("#msg").text("Contraseña incorrecta");
+    } else if(res === "USER_ERROR"){
+      $("#msg").text("Usuario no existe");
+    } else {
+      $("#msg").text("Error: " + res);
+    }
+  });
+});
+
+/* PARTICLES */
+particlesJS("particles-js", {
+  particles:{
+    number:{value:60},
+    size:{value:2},
+    color:{value:"#00d4ff"},
+    line_linked:{enable:true,color:"#00d4ff",opacity:0.3},
+    move:{speed:1}
+  }
+});
+
+
+/* ====== OVERRIDE SIN PHP ====== */
+
+$("#actionBtn").off("click").on("click", function(){
+
+  let user = $("#user").val().trim();
+  let pass = $("#pass").val().trim();
+  let telegram = $("#telegram").val().trim();
+
+  if(user === "" || pass === ""){
+    $("#msg").text("Completa los campos");
+    return;
+  }
+
+  if(mode === "register"){
+    if(telegram === ""){
+      $("#msg").text("Falta ID de Telegram");
+      return;
+    }
+
+    /* GUARDAR USUARIO */
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let exist = users.find(u => u.user === user);
+    if(exist){
+      $("#msg").text("Usuario ya existe");
+      return;
+    }
+
+    users.push({user, pass, telegram});
+    localStorage.setItem("users", JSON.stringify(users));
+
+    $("#msg").text("Cuenta creada ✔");
+    return;
+  }
+
+  /* LOGIN */
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  let found = users.find(u => u.user === user && u.pass === pass);
+
+  if(!found){
+    $("#msg").text("Credenciales incorrectas");
+    return;
+  }
+
+  /* GUARDAR SESIÓN */
+  localStorage.setItem("login", "true");
+  localStorage.setItem("user", user);
+
+  $("#msg").text("Acceso concedido...");
+
+  setTimeout(()=>{
+    window.location = "dashboard.html"; // 🔥 AQUÍ REDIRIGE
+  }, 800);
+
+});
+</script>
+
+</body>
+</html>
